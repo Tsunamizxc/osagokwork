@@ -125,6 +125,12 @@ for (const city of cities) {
 
 unique.sort((a, b) => b.population - a.population);
 
-const outPath = path.join(__dirname, '..', 'data', 'cities.json');
-fs.writeFileSync(outPath, JSON.stringify({ cities: unique }, null, 2), 'utf8');
-console.log(`Written ${unique.length} cities to ${outPath}`);
+const jsonPath = path.join(__dirname, '..', 'data', 'cities.json');
+fs.writeFileSync(jsonPath, JSON.stringify({ cities: unique }, null, 2), 'utf8');
+console.log(`Written ${unique.length} cities to ${jsonPath}`);
+
+// JS-бандл для работы без HTTP-сервера (file://)
+const jsPath = path.join(__dirname, '..', 'assets', 'js', 'cities-data.js');
+const jsContent = `/* Автогенерация: node scripts/build-cities-data.js */\nwindow.CITIES_DATA = ${JSON.stringify({ cities: unique })};\n`;
+fs.writeFileSync(jsPath, jsContent, 'utf8');
+console.log(`Written ${jsPath}`);

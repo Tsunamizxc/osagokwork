@@ -25,9 +25,10 @@
   const loaded = new Set();
 
   function getBasePath() {
-    const path = window.location.pathname;
+    const path = window.location.pathname.replace(/\\/g, '/');
     if (path.includes('/pages/gorod/')) return '../../../';
     if (path.includes('/pages/uslugi/')) return '../../';
+    if (path.includes('/telegram/')) return '../';
     return '';
   }
 

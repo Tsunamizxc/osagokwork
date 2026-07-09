@@ -1,6 +1,6 @@
 /**
  * Роутер городов — SEO-структура /gorod/{slug}/
- * В WP: заменяется на custom post type "city" или таксономию
+ * Данные: window.CITIES_DATA (cities-data.js) или fetch cities.json
  */
 (function () {
   'use strict';
@@ -8,37 +8,73 @@
   const grid = document.getElementById('cities-grid');
   const searchInput = document.getElementById('city-search');
 
-  if (!grid) return;
+  function formatPrice(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  }
 
-  const basePath = detectBasePath();
+  function getSiteRoot() {
+    const bodyRoot = document.body?.dataset?.siteRoot;
+    if (bodyRoot) return bodyRoot;
 
-  function detectBasePath() {
-    const path = window.location.pathname;
-    if (path.includes('/pages/')) return '../../pages/gorod/';
+    const routerScript = document.querySelector('script[src*="city-router"]');
+    if (routerScript?.src) {
+      const scriptDir = routerScript.src.replace(/\/[^/]+$/, '/');
+      return new URL('../..', scriptDir).pathname.replace(/\/assets\/js\/?$/, '/').replace(/\\/g, '/');
+    }
+
+    const path = window.location.pathname.replace(/\\/g, '/');
+    if (path.includes('/pages/gorod/')) return path.split('/pages/gorod/')[0] + '/';
+    if (path.includes('/pages/uslugi/')) return path.split('/pages/uslugi/')[0] + '/';
+    if (path.includes('/telegram/')) return path.split('/telegram/')[0] + '/';
+    return '/';
+  }
+
+  function getGorodBasePath() {
+    const path = window.location.pathname.replace(/\\/g, '/');
+    if (path.includes('/pages/gorod/')) return '';
+    if (path.includes('/pages/')) return '../gorod/';
+    if (path.includes('/telegram/')) return '../pages/gorod/';
     return 'pages/gorod/';
   }
 
-  function renderCities(cities) {
+  function getDataJsonPath() {
+    const path = window.location.pathname.replace(/\\/g, '/');
+    if (path.includes('/pages/gorod/')) return '../../../data/cities.json';
+    if (path.includes('/pages/uslugi/')) return '../../data/cities.json';
+    if (path.includes('/telegram/')) return '../data/cities.json';
+    return 'data/cities.json';
+  }
+
+  async function loadCitiesData() {
+    if (window.CITIES_DATA?.cities?.length) {
+      return window.CITIES_DATA;
+    }
+
+    const res = await fetch(getDataJsonPath());
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function renderCities(cities, gorodBase) {
+    if (!grid) return;
     grid.innerHTML = cities.map((city) => `
-      <a href="${basePath}${city.slug}.html" class="city-link" data-city-slug="${city.slug}">
+      <a href="${gorodBase}${city.slug}.html" class="city-link" data-city-slug="${city.slug}">
         ${city.name}
         <span>${city.pointsCount} пунктов · от ${formatPrice(city.priceFrom)} ₽</span>
       </a>
     `).join('');
   }
 
-  function formatPrice(n) {
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
-  }
+  async function initCitiesGrid() {
+    if (!grid) return;
 
-  async function loadCities() {
+    const gorodBase = getGorodBasePath();
+
     try {
-      const dataPath = basePath.includes('../') ? '../../data/cities.json' : 'data/cities.json';
-      const res = await fetch(dataPath);
-      const data = await res.json();
-      const cities = data.cities.sort((a, b) => b.population - a.population);
+      const data = await loadCitiesData();
+      const cities = [...data.cities].sort((a, b) => b.population - a.population);
 
-      renderCities(cities);
+      renderCities(cities, gorodBase);
 
       const countEl = document.getElementById('cities-count');
       if (countEl) countEl.textContent = cities.length;
@@ -52,19 +88,15 @@
                 c.region.toLowerCase().includes(query)
               )
             : cities;
-          renderCities(filtered);
+          renderCities(filtered, gorodBase);
         });
       }
     } catch (err) {
-      grid.innerHTML = '<p style="color:var(--color-text-muted)">Не удалось загрузить список городов</p>';
+      grid.innerHTML = '<p style="color:var(--color-text-muted)">Не удалось загрузить список городов. Обновите страницу или запустите через локальный сервер: <code>npx serve .</code></p>';
       console.error('city-router:', err);
     }
   }
 
-  /**
-   * Подстановка SEO-мета для городских страниц
-   * WP: заменяется на Yoast/RankMath шаблоны
-   */
   window.AvtoDiagnostCity = {
     applyCityMeta(city, serviceKey) {
       const body = document.body;
@@ -107,14 +139,16 @@
     },
 
     async getCity(slug) {
-      const dataPath = document.body.dataset.basePath
-        ? document.body.dataset.basePath + 'data/cities.json'
-        : (window.location.pathname.includes('/pages/') ? '../../../data/cities.json' : 'data/cities.json');
-      const res = await fetch(dataPath);
-      const data = await res.json();
+      const data = await loadCitiesData();
       return data.cities.find((c) => c.slug === slug);
+    },
+
+    getAllCities() {
+      return loadCitiesData().then((data) =>
+        [...data.cities].sort((a, b) => b.population - a.population)
+      );
     }
   };
 
-  loadCities();
+  initCitiesGrid();
 })();

@@ -130,15 +130,11 @@
 
     <div class="tg-content">
       <div class="tg-panel is-active" id="panel-tosmotr">
-        <select class="tg-city-select" id="tg-city">
-          <option value="">Выберите город</option>
-        </select>
         <div class="module-slot"
              data-module="tehosmotr-booking"
-             data-module-label="Запись на техосмотр">
-          <div class="module-placeholder">
-            <p>Модуль записи</p>
-          </div>
+             data-module-label="Модуль записи (Telegram)"
+             data-wp-shortcode="[module_tehosmotr_booking]">
+          <div class="module-placeholder"><p>Загрузка формы записи...</p></div>
         </div>
       </div>
 
@@ -164,6 +160,7 @@
     </div>
   </div>
 
+  <script src="../assets/js/cities-data.js"></script>
   <script src="../assets/js/modules-loader.js"></script>
   <script>
     const tg = window.Telegram?.WebApp;
@@ -179,9 +176,10 @@
       mainBtn.color = '#1a7fd4';
       mainBtn.textColor = '#ffffff';
       mainBtn.onClick(() => {
+        const citySelect = document.querySelector('#booking-city-select');
         tg.sendData(JSON.stringify({
           action: 'booking',
-          city: document.getElementById('tg-city').value
+          city: citySelect?.value || ''
         }));
       });
       mainBtn.show();
@@ -201,21 +199,18 @@
       }
     }
 
-    fetch('../data/cities.json')
-      .then(r => r.json())
-      .then(data => {
-        const select = document.getElementById('tg-city');
-        data.cities.sort((a, b) => b.population - a.population).forEach(city => {
-          const opt = document.createElement('option');
-          opt.value = city.slug;
-          opt.textContent = city.name;
-          select.appendChild(opt);
-        });
-
-        if (tg?.initDataUnsafe?.start_param) {
-          select.value = tg.initDataUnsafe.start_param;
-        }
+    const citiesData = window.CITIES_DATA || { cities: [] };
+    if (tg?.initDataUnsafe?.start_param && citiesData.cities.length) {
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          const select = document.querySelector('#booking-city-select');
+          const search = document.querySelector('#booking-city-search');
+          if (select) select.value = tg.initDataUnsafe.start_param;
+          const city = citiesData.cities.find(c => c.slug === tg.initDataUnsafe.start_param);
+          if (city && search) search.value = city.name;
+        }, 300);
       });
+    }
   </script>
 </body>
 </html>
