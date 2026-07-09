@@ -1,0 +1,61 @@
+:root {
+  /* Светлая палитра — бело-голубая */
+  --color-bg: #f0f6fc;
+  --color-bg-elevated: #ffffff;
+  --color-bg-card: #ffffff;
+  --color-surface: #e8f2fb;
+  --color-surface-hover: #dceaf8;
+  --color-border: rgba(30, 80, 140, 0.1);
+  --color-border-strong: rgba(30, 80, 140, 0.18);
+
+  --color-text: #1a2d42;
+  --color-text-muted: #4a627a;
+  --color-text-dim: #7a92a8;
+
+  --color-accent: #1a7fd4;
+  --color-accent-hover: #1565b8;
+  --color-accent-dark: #0d5aa7;
+  --color-accent-soft: rgba(26, 127, 212, 0.1);
+  --color-on-accent: #ffffff;
+
+  --color-success: #16a34a;
+  --color-success-soft: rgba(22, 163, 74, 0.1);
+  --color-info: #0ea5e9;
+  --color-info-soft: rgba(14, 165, 233, 0.1);
+  --color-warm: #f59e0b;
+  --color-warm-soft: rgba(245, 158, 11, 0.1);
+
+  --color-header-bg: rgba(255, 255, 255, 0.92);
+  --color-overlay-bg: rgba(240, 246, 252, 0.97);
+
+  /* Типографика */
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2rem, 5vw, 3.25rem);
+
+  /* Сетка и отступы */
+  --container: 1180px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Тени */
+  --shadow-card: 0 2px 16px rgba(26, 80, 140, 0.08);
+  --shadow-card-hover: 0 8px 32px rgba(26, 80, 140, 0.12);
+  --shadow-glow: 0 0 48px rgba(26, 127, 212, 0.1);
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+}

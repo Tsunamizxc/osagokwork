@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://avtodiagnost.ru/sitemap.xml
+
+Disallow: /telegram/
+Disallow: /modules/
+Disallow: /scripts/
+Disallow: /data/

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>АвтоДиагност — Telegram</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <style>
+    body {
+      padding: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--tg-theme-bg-color, var(--color-bg));
+      color: var(--tg-theme-text-color, var(--color-text));
+    }
+
+    .tg-app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tg-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tg-header h1 {
+      font-size: var(--text-lg);
+    }
+
+    .tg-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .tg-tab {
+      flex: 1;
+      padding: 0.85rem;
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+    }
+
+    .tg-tab.is-active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+    }
+
+    .tg-content {
+      flex: 1;
+      padding: 1.25rem;
+    }
+
+    .tg-panel { display: none; }
+    .tg-panel.is-active { display: block; }
+
+    .tg-service-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tg-service-card:active {
+      transform: scale(0.98);
+      border-color: var(--color-accent);
+    }
+
+    .tg-service-card strong {
+      display: block;
+      font-family: var(--font-display);
+      margin-bottom: 0.25rem;
+    }
+
+    .tg-service-card small {
+      color: var(--color-text-dim);
+      font-size: var(--text-sm);
+    }
+
+    .tg-city-select {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font: inherit;
+      margin-bottom: 1rem;
+    }
+
+    .tg-main-btn {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0));
+      background: var(--color-bg-elevated);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .tg-main-btn .btn { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="tg-app" id="tg-app">
+    <header class="tg-header">
+      <span class="logo-mark">А</span>
+      <h1>АвтоДиагност</h1>
+    </header>
+
+    <nav class="tg-tabs" role="tablist">
+      <button class="tg-tab is-active" data-tab="tosmotr" role="tab">Техосмотр</button>
+      <button class="tg-tab" data-tab="osago" role="tab">ОСАГО</button>
+      <button class="tg-tab" data-tab="dublikat" role="tab">Дубликат</button>
+    </nav>
+
+    <div class="tg-content">
+      <div class="tg-panel is-active" id="panel-tosmotr">
+        <select class="tg-city-select" id="tg-city">
+          <option value="">Выберите город</option>
+        </select>
+        <div class="module-slot"
+             data-module="tehosmotr-booking"
+             data-module-label="Запись на техосмотр">
+          <div class="module-placeholder">
+            <p>Модуль записи</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tg-panel" id="panel-osago">
+        <div class="tg-service-card" onclick="switchTab('osago')">
+          <strong>Рассчитать ОСАГО</strong>
+          <small>Сравнение 15+ страховых</small>
+        </div>
+        <div class="module-slot"
+             data-module="osago-calculator"
+             data-module-label="Калькулятор ОСАГО">
+          <div class="module-placeholder"><p>Модуль ОСАГО</p></div>
+        </div>
+      </div>
+
+      <div class="tg-panel" id="panel-dublikat">
+        <div class="module-slot"
+             data-module="dublikat-order"
+             data-module-label="Заказ дубликата">
+          <div class="module-placeholder"><p>Модуль дубликата</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/modules-loader.js"></script>
+  <script>
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#ffffff');
+      tg.setBackgroundColor('#f0f6fc');
+
+      const mainBtn = tg.MainButton;
+      mainBtn.setText('Записаться на техосмотр');
+      mainBtn.color = '#1a7fd4';
+      mainBtn.textColor = '#ffffff';
+      mainBtn.onClick(() => {
+        tg.sendData(JSON.stringify({
+          action: 'booking',
+          city: document.getElementById('tg-city').value
+        }));
+      });
+      mainBtn.show();
+    }
+
+    document.querySelectorAll('.tg-tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll('.tg-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === name));
+      document.querySelectorAll('.tg-panel').forEach(p => p.classList.toggle('is-active', p.id === `panel-${name}`));
+
+      if (tg?.MainButton) {
+        const labels = { tosmotr: 'Записаться на техосмотр', osago: 'Рассчитать ОСАГО', dublikat: 'Заказать дубликат' };
+        tg.MainButton.setText(labels[name] || 'Продолжить');
+      }
+    }
+
+    fetch('../data/cities.json')
+      .then(r => r.json())
+      .then(data => {
+        const select = document.getElementById('tg-city');
+        data.cities.sort((a, b) => b.population - a.population).forEach(city => {
+          const opt = document.createElement('option');
+          opt.value = city.slug;
+          opt.textContent = city.name;
+          select.appendChild(opt);
+        });
+
+        if (tg?.initDataUnsafe?.start_param) {
+          select.value = tg.initDataUnsafe.start_param;
+        }
+      });
+  </script>
+</body>
+</html>
